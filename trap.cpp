@@ -66,28 +66,38 @@ int main() {
 		 return EXIT_FAILURE;
    }
 
+   // grab the first start time
    start_time = omp_get_wtime();
    // Calculate Width of the trapezoid (also known as a step)
    h = (b-a)/n;
 
+   // set the number of threads to run in the program
    omp_set_num_threads(thread_count);
 
+   // begin the parallel section of the program
    #pragma omp parallel
    {
+      // define some thread local variables
       int id; 
       double sum = 0.0; double x;
       
+      // get threads own id num
       id = omp_get_thread_num();
 
+      // for each thread, we will start at our id num and increment by the number of threads
       for (int i = id; i < n; i = i + thread_count){
+         // set out x value to the starting a and increment by which step we are on (multiply step size by i)
          x = a + i * h;
+         // calculate triangles area and add it to our threads sum
          sum = sum + (f(x) + f(x + h))/2.0;
       }
 
+      // at the end, each thread will contribute their calculated sum to the total integral
       #pragma omp critical
          integral += sum * h;
       }
    
+   // find run time by getting the time and subtracting it from our start time
    run_time = omp_get_wtime() - start_time;
 
    cout << "With n = " << n << " trapezoids, our estimate of the integral from points "  
